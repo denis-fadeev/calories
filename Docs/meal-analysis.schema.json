@@ -1,0 +1,404 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Calories meal analysis v1",
+  "$comment": "The importer also enforces min <= calories <= max, option calories inside the range, and distinct option labels. A question is only shown for a range wider than 300 kcal and an option differing from the best estimate by at least 200 kcal. fiber_g is an optional known extension for legacy v1 input. The current prompt requires it in meals and clarification options. If present it must be a number, never null. The importer discards unsupported, invalid or inconsistent optional nutrient estimates.",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "status",
+        "meal",
+        "reason"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "status": {
+          "const": "ok"
+        },
+        "meal": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "name",
+            "summary",
+            "calories",
+            "protein_g",
+            "fat_g",
+            "carbs_g",
+            "components",
+            "confidence",
+            "calorie_range",
+            "clarification"
+          ],
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100,
+              "pattern": "\\S"
+            },
+            "summary": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500,
+              "pattern": "\\S"
+            },
+            "calories": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10000
+            },
+            "protein_g": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1500
+            },
+            "fat_g": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1500
+            },
+            "carbs_g": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1500
+            },
+            "components": {
+              "type": "array",
+              "maxItems": 12,
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100,
+                "pattern": "\\S"
+              }
+            },
+            "confidence": {
+              "enum": [
+                "low",
+                "medium",
+                "high"
+              ]
+            },
+            "calorie_range": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "min",
+                "max"
+              ],
+              "properties": {
+                "min": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 10000
+                },
+                "max": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 10000
+                }
+              }
+            },
+            "clarification": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "question",
+                    "options"
+                  ],
+                  "properties": {
+                    "question": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 180,
+                      "pattern": "\\S"
+                    },
+                    "options": {
+                      "type": "array",
+                      "minItems": 2,
+                      "maxItems": 3,
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "label",
+                          "calories",
+                          "protein_g",
+                          "fat_g",
+                          "carbs_g"
+                        ],
+                        "properties": {
+                          "label": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 80,
+                            "pattern": "\\S"
+                          },
+                          "calories": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 10000
+                          },
+                          "protein_g": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 1500
+                          },
+                          "fat_g": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 1500
+                          },
+                          "carbs_g": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 1500
+                          },
+                          "fiber_g": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 1500
+                          },
+                          "additional_nutrients": {
+                            "$ref": "#/$defs/additionalNutrients"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              ]
+            },
+            "fiber_g": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1500,
+              "description": "Dietary fiber in grams for the entire portion; absent in legacy responses."
+            },
+            "additional_nutrients": {
+              "$ref": "#/$defs/additionalNutrients"
+            }
+          }
+        },
+        "reason": {
+          "type": "null"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "status",
+        "meal",
+        "reason"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "status": {
+          "const": "unusable_image"
+        },
+        "meal": {
+          "type": "null"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300,
+          "pattern": "\\S"
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "additionalNutrients": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "sugar_g": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1500
+        },
+        "saturated_fat_g": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1500
+        },
+        "monounsaturated_fat_g": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1500
+        },
+        "polyunsaturated_fat_g": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1500
+        },
+        "cholesterol_mg": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "caffeine_mg": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 2000
+        },
+        "water_ml": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "sodium_mg": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "potassium_mg": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "calcium_mg": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "iron_mg": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "magnesium_mg": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "phosphorus_mg": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "zinc_mg": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "chloride_mg": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "chromium_mcg": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "copper_mg": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "iodine_mcg": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "manganese_mg": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "molybdenum_mcg": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "selenium_mcg": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "vitamin_a_mcg": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "vitamin_c_mg": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "vitamin_d_mcg": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "vitamin_e_mg": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "vitamin_k_mcg": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "thiamin_mg": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "riboflavin_mg": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "niacin_mg": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "pantothenic_acid_mg": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "vitamin_b6_mg": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "biotin_mcg": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "folate_mcg": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "vitamin_b12_mcg": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100000
+        }
+      }
+    }
+  }
+}
